@@ -6,11 +6,11 @@ namespace Incremental.Backend.Core
 {
     public static class SaveSystem
     {
-        private const string FileName = "incremental_save.json";
+        private const string FileName = "amazorra_save.json";
 
         private static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
 
-        public static void Save(SaveData data)
+        public static void Save(AmazorraSaveData data)
         {
             if (data == null) return;
             data.savedUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -18,7 +18,7 @@ namespace Incremental.Backend.Core
             File.WriteAllText(FilePath, json);
         }
 
-        public static bool TryLoad(out SaveData data)
+        public static bool TryLoad(out AmazorraSaveData data)
         {
             data = null;
             if (!File.Exists(FilePath)) return false;
@@ -26,12 +26,12 @@ namespace Incremental.Backend.Core
             try
             {
                 var json = File.ReadAllText(FilePath);
-                data = JsonUtility.FromJson<SaveData>(json);
+                data = JsonUtility.FromJson<AmazorraSaveData>(json);
                 return data != null;
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"No se pudo cargar el guardado: {e.Message}");
+                Debug.LogWarning($"No se pudo cargar el guardado Amazorra: {e.Message}");
                 return false;
             }
         }

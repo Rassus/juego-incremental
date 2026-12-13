@@ -1,0 +1,6 @@
+{
+  "_comment": "Copiá la dependencia Mirror a Packages/manifest.json cuando instales red. No está activa por defecto para no romper el import sin git packages.",
+  "dependencies_to_add": {
+    "com.mirror-networking.mirror": "https://github.com/MirrorNetworking/Mirror.git?path=/Assets/Mirror"
+  }
+}

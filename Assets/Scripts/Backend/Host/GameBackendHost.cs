@@ -1,27 +1,39 @@
 using Incremental.Backend.Api;
 using Incremental.Backend.Core;
-using Incremental.Backend.Generators;
+using Incremental.Backend.Definitions;
+using Incremental.Backend.Network;
+using Incremental.Backend.Session;
 using UnityEngine;
 
 namespace Incremental.Backend.Host
 {
     /// <summary>
-    /// Puente Unity → backend. El front obtiene <see cref="Api"/> y no toca el resto.
+    /// Puente Unity → backend Amazorra. El front obtiene <see cref="Api"/>.
     /// </summary>
     public class GameBackendHost : MonoBehaviour
     {
         public static GameBackendHost Instance { get; private set; }
 
-        [Header("Config backend")]
-        [SerializeField] private double manualClickGain = 1d;
-        [SerializeField] private GeneratorDefinition[] generatorCatalog;
+        [Header("Catálogo")]
+        [SerializeField] private AmazorraCatalog catalog;
+        [Tooltip("Si no hay catalog asignado, se usa BuiltinCatalog en memoria.")]
+        [SerializeField] private bool useBuiltinIfMissing = true;
+
+        [Header("Sesión")]
+        [SerializeField] private string localPlayerName = "Jugador";
+        [SerializeField] private bool preferSteamLobbyStub;
+        [SerializeField] private bool loadSaveOnStart = true;
+
+        [Header("Guardado")]
         [SerializeField] private float autosaveSeconds = 10f;
 
-        private IdleGame game;
+        private GameSimulation simulation;
+        private NetworkSession networkSession;
         private float autosaveTimer;
 
-        /// <summary>API estable para UI / presentación.</summary>
-        public IGameApi Api => game;
+        public IGameApi Api => simulation;
+        public NetworkSession Network => networkSession;
+        public GameSimulation Simulation => simulation;
 
         private void Awake()
         {
@@ -34,29 +46,51 @@ namespace Incremental.Backend.Host
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
-            game = new IdleGame(generatorCatalog, manualClickGain);
-            game.LoadOrStartFresh();
+            var resolvedCatalog = catalog;
+            if (resolvedCatalog == null && useBuiltinIfMissing)
+                resolvedCatalog = BuiltinCatalog.Create();
+
+            simulation = new GameSimulation(resolvedCatalog);
+            networkSession = NetworkSession.CreateDefault(preferSteamLobbyStub);
+            networkSession.Bind(simulation);
+
+            if (loadSaveOnStart)
+                simulation.LoadOrStartFresh(localPlayerName);
+            else
+                simulation.BootstrapLocalHost(localPlayerName);
+
+            networkSession.Bridge.StartHost();
         }
 
         private void Update()
         {
-            if (game == null) return;
+            if (simulation == null) return;
 
-            game.Tick(Time.deltaTime);
+            simulation.Tick(Time.deltaTime);
 
             autosaveTimer += Time.deltaTime;
             if (autosaveTimer >= autosaveSeconds)
             {
                 autosaveTimer = 0f;
-                game.Persist();
+                simulation.Persist();
             }
         }
 
-        private void OnApplicationQuit() => game?.Persist();
+        private void OnApplicationQuit() => simulation?.Persist();
 
         private void OnApplicationPause(bool pause)
         {
-            if (pause) game?.Persist();
+            if (pause) simulation?.Persist();
+        }
+
+        public bool InviteFriends() => networkSession != null && networkSession.InviteFriends();
+
+        /// <summary>Envía un comando por el bridge (loopback hoy; Mirror después).</summary>
+        public bool SubmitCommand(GameCommand command)
+        {
+            if (networkSession == null) return false;
+            networkSession.Bridge.SendCommandToServer(command);
+            return true;
         }
     }
 }

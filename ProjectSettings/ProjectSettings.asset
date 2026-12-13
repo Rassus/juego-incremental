@@ -13,7 +13,7 @@ PlayerSettings:
   useOnDemandResources: 0
   accelerometerFrequency: 60
   companyName: Rassus
-  productName: Juego Incremental
+  productName: Forestation Amazorra
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.12, g: 0.12, b: 0.14, a: 1}
@@ -476,14 +476,14 @@ PlayerSettings:
   editorWasmPlayerOptions: {}
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: Juego Incremental
+  metroPackageName: Forestation Amazorra
   metroPackageVersion: 
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
   metroCertificateIssuer: 
   metroCertificateNotAfter: 0000000000000000
-  metroApplicationDescription: Juego Incremental
+  metroApplicationDescription: Forestation Amazorra
   wsaImages: {}
   metroTileShortName: 
   metroTileShowName: 0

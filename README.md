@@ -1,44 +1,38 @@
-# Juego Incremental
+# Forestation Amazorra
 
-Proyecto Unity idle / incremental con trabajo partido:
+Co-op hasta **8 jugadores** (Steam invite): reforestá el Amazonas en el 2126. Objetivo global: **138.000 millones** de árboles.
 
-| Rol | Quién | Carpeta |
-| --- | --- | --- |
-| **Backend** | Lógica, economía, guardado | `Assets/Scripts/Backend/` |
-| **Frontend** | Escenas, UI, presentación en Unity | `Assets/Scripts/Frontend/` + `Assets/Scenes/` |
+| Rol | Carpeta |
+| --- | --- |
+| **Backend** | `Assets/Scripts/Backend/` |
+| **Frontend** | `Assets/Scripts/Frontend/` + escenas |
 
-## Contrato front ↔ back
-
-El front solo usa **`IGameApi`** vía `GameBackendHost.Instance.Api`:
-
-- Lectura: `ResourceAmount`, `ProductionPerSecond`, `TotalEarned`, `Generators`
-- Acciones: `ManualClick()`, `TryBuyGenerator(index)`, `ResetProgress()`
-- Evento: `StateChanged`
-
-Detalle para el front: `Assets/Scripts/Frontend/README.md`.
-
-## Estructura backend
+## Backend (resumen)
 
 ```
-Assets/Scripts/Backend/
-  Api/           # IGameApi — contrato público
-  Core/          # IdleGame, wallet, save
-  Generators/    # Definiciones y estado
-  Host/          # GameBackendHost (MonoBehaviour)
+Backend/
+  Api/           IGameApi + vistas
+  Definitions/   Tools, árboles, chatarra, tienda, catálogo
+  World/         Árboles plantados, oxígeno, biomas
+  Player/        Scrap, seeds, tools por jugador
+  Planting/      Jobs de plantado / limpieza
+  Session/       Lobby, PlayerId, max 8
+  Network/       Comandos + bridge (loopback → Mirror/Steam)
+  Core/          GameSimulation + save
+  Host/          GameBackendHost
 ```
+
+Mundo **compartido**; chatarra/herramientas **por jugador**. Autoridad en el **host**.
+
+## Front ↔ back
+
+`GameBackendHost.Instance.Api` (`IGameApi`). Detalle: [`Assets/Scripts/Frontend/README.md`](Assets/Scripts/Frontend/README.md).
 
 ## Abrir en Unity
 
-1. Unity Hub → Open → esta carpeta.
-2. Versión objetivo: la de `ProjectSettings/ProjectVersion.txt` (6000.0 LTS).
-3. Escena: GameObject con `GameBackendHost` + catálogo de generadores (`Create → Incremental → Backend → Generator`).
-4. El front cablea botones/labels a `IGameApi`.
-
-## Loop de juego (backend)
-
-1. Clic manual → recurso.
-2. Comprar generadores → producción / s.
-3. Guardado automático + progreso offline (tope 8 h).
+1. Hub → Open → esta carpeta.
+2. Escena con `GameBackendHost` (catálogo opcional; si falta usa `BuiltinCatalog`).
+3. Multiplayer Steam: ver `Assets/Scripts/Backend/Network/README.md`.
 
 ## Repo
 
