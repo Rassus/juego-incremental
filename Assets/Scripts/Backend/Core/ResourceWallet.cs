@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Incremental.Core
+namespace Incremental.Backend.Core
 {
     /// <summary>
     /// Monedero del recurso principal. Usa double para números grandes del idle.

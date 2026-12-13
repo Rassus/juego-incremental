@@ -1,0 +1,11 @@
+# Mensajes de commit (botón ✨ de Source Control)
+
+Cuando generes un mensaje de commit de Git para este repositorio:
+
+- Empieza siempre con `[Feature]:` (incluido el espacio después de `:`)
+- Luego el mensaje en español
+- Máximo 10 palabras después de `[Feature]:`
+- Una sola línea (subject), sin cuerpo
+- Breve y claro; sin listar archivos ni explicar el diff línea a línea
+
+Ejemplo: `[Feature]: Separa backend y frontend del idle`

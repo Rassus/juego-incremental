@@ -1,40 +1,45 @@
 # Juego Incremental
 
-Proyecto Unity de un juego **incremental / idle**: acumulas recursos, compras generadores y mejoras, y el progreso sigue creciendo.
+Proyecto Unity idle / incremental con trabajo partido:
 
-## Requisitos
+| Rol | Quién | Carpeta |
+| --- | --- | --- |
+| **Backend** | Lógica, economía, guardado | `Assets/Scripts/Backend/` |
+| **Frontend** | Escenas, UI, presentación en Unity | `Assets/Scripts/Frontend/` + `Assets/Scenes/` |
 
-- [Unity Hub](https://unity.com/download)
-- Unity **6000.0 LTS** (o la versión indicada en `ProjectSettings/ProjectVersion.txt`)
-- Módulo **Windows Build Support** si vas a exportar a PC
+## Contrato front ↔ back
 
-## Abrir el proyecto
+El front solo usa **`IGameApi`** vía `GameBackendHost.Instance.Api`:
 
-1. Instala Unity Hub y la Editor Version del `ProjectVersion.txt`.
-2. En Hub → **Open** → selecciona esta carpeta (`juego-incremental`).
-3. Abre la escena `Assets/Scenes/Main.unity` (cuando exista) o crea una escena nueva y añade un GameObject con `GameManager`.
+- Lectura: `ResourceAmount`, `ProductionPerSecond`, `TotalEarned`, `Generators`
+- Acciones: `ManualClick()`, `TryBuyGenerator(index)`, `ResetProgress()`
+- Evento: `StateChanged`
 
-## Estructura
+Detalle para el front: `Assets/Scripts/Frontend/README.md`.
+
+## Estructura backend
 
 ```
-Assets/
-  Scripts/
-    Core/          # Bucle de juego, recursos, guardado
-    Generators/    # Producción pasiva / compras
-    UI/            # Enlaces a la interfaz
-  Scenes/
-  ScriptableObjects/
+Assets/Scripts/Backend/
+  Api/           # IGameApi — contrato público
+  Core/          # IdleGame, wallet, save
+  Generators/    # Definiciones y estado
+  Host/          # GameBackendHost (MonoBehaviour)
 ```
 
-## Primer commit de diseño
+## Abrir en Unity
 
-Loop mínimo previsto:
+1. Unity Hub → Open → esta carpeta.
+2. Versión objetivo: la de `ProjectSettings/ProjectVersion.txt` (6000.0 LTS).
+3. Escena: GameObject con `GameBackendHost` + catálogo de generadores (`Create → Incremental → Backend → Generator`).
+4. El front cablea botones/labels a `IGameApi`.
 
-1. Clic / acción manual → gana recurso base.
-2. Comprar generadores que producen por segundo.
-3. Mejoras que multiplican producción.
-4. Guardado local automático.
+## Loop de juego (backend)
+
+1. Clic manual → recurso.
+2. Comprar generadores → producción / s.
+3. Guardado automático + progreso offline (tope 8 h).
 
 ## Repo
 
-Remoto: `https://github.com/Rassus/juego-incremental`
+`https://github.com/Rassus/juego-incremental`

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Incremental.Core
+namespace Incremental.Backend.Core
 {
     [Serializable]
     public class SaveData

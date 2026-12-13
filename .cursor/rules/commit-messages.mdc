@@ -1,0 +1,23 @@
+---
+description: Mensajes de commit en español, máximos 10 palabras
+alwaysApply: true
+---
+
+# Mensajes de commit
+
+- Prefijo obligatorio: **`[Feature]:`** (con espacio después de `:`)
+- Idioma: **español**
+- Longitud: **máximo 10 palabras** después del prefijo (solo subject; sin cuerpo salvo que el usuario lo pida)
+- Estilo: breve, claro, en imperativo o gerundio natural en español
+- Evitar: inglés, detalles de archivos, listas, puntuación innecesaria
+
+## Ejemplos
+
+```
+✅ [Feature]: Agrega API pública del backend
+✅ [Feature]: Separa front y back del idle
+✅ [Feature]: Ajusta costo de generadores
+❌ Agrega API pública del backend
+❌ Initialize Unity incremental game project with core systems
+❌ [Feature]: Refactor move scripts to Backend folder and update README
+```

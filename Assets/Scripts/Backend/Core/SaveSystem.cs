@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace Incremental.Core
+namespace Incremental.Backend.Core
 {
     public static class SaveSystem
     {

@@ -1,8 +1,8 @@
 using UnityEngine;
 
-namespace Incremental.Generators
+namespace Incremental.Backend.Generators
 {
-    [CreateAssetMenu(fileName = "Generator", menuName = "Incremental/Generator")]
+    [CreateAssetMenu(fileName = "Generator", menuName = "Incremental/Backend/Generator")]
     public class GeneratorDefinition : ScriptableObject
     {
         [SerializeField] private string displayName = "Generador";
