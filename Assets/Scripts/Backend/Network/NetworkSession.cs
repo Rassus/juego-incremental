@@ -47,10 +47,10 @@ namespace Incremental.Backend.Network
 
         public bool InviteFriends() => lobbyService.OpenInviteFriends();
 
-        public static NetworkSession CreateDefault(bool preferSteamStub)
+        public static NetworkSession CreateDefault(SteamworksRuntime steamRuntime = null)
         {
-            ILobbyService lobby = preferSteamStub
-                ? new SteamLobbyService()
+            ILobbyService lobby = steamRuntime != null
+                ? new SteamLobbyService(steamRuntime)
                 : new LocalLobbyService();
             return new NetworkSession(lobby, new LocalLoopbackBridge());
         }
