@@ -1,0 +1,23 @@
+﻿%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c59afffb23e9c4047a5c0cc93cfedb9f, type: 3}
+  m_Name: ForesterMachine
+  m_EditorClassIdentifier: 
+  toolId: 3
+  displayName: Maquina forestadora
+  description: Hoyo, semilla, cierre y riego en un solo ciclo.
+  stepDurationSeconds: 0
+  skipsSeparateSeedStep: 1
+  isAllInOne: 1
+  allInOneDurationSeconds: 2.2
+  shopCostScrap: 250
+  unlockBiomeIndex: 0

@@ -12,6 +12,7 @@ namespace Incremental.Backend.World
         public double TotalTreesPlanted;
         public double BioElectricEnergy;
         public bool BioElectricGeneratorOwned;
+        public double RobotOxygen;
         public List<PlantedTree> Trees = new();
 
         public double GoalProgress01 =>
@@ -24,7 +25,7 @@ namespace Incremental.Backend.World
             double sum = 0d;
             foreach (var tree in Trees)
                 sum += tree.CurrentOxygenContribution;
-            TotalOxygen = sum;
+            TotalOxygen = sum + RobotOxygen;
         }
     }
 }

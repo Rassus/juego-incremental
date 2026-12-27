@@ -4882,7 +4882,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 885b036ae1702234eb754d6ef9ed0b37, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  catalog: {fileID: 0}
+  catalog: {fileID: 11400000, guid: a6e6ad3e58964b83a58a7fa64b0c409d, type: 2}
   useBuiltinIfMissing: 1
   localPlayerName: Jugador
   loadSaveOnStart: 1
@@ -4962,6 +4962,8 @@ MonoBehaviour:
   spawnPrefabs:
   - {fileID: 4390065052325517992, guid: ca27542daa77d314f96a274e70c166d1, type: 3}
   - {fileID: 5652687056472971636, guid: 502c8f09778d6b042a7267c65f343d1c, type: 3}
+  - {fileID: 2000000001, guid: b21e1005b2c34d5e8f9012345678ac05, type: 3}
+  - {fileID: 3000000001, guid: b21e1006b2c34d5e8f9012345678ac06, type: 3}
   exceptionsDisconnect: 1
   snapshotSettings:
     bufferTimeMultiplier: 2

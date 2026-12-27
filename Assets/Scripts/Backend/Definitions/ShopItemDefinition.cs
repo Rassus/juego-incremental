@@ -6,7 +6,10 @@ namespace Incremental.Backend.Definitions
     {
         Tool = 0,
         Seed = 1,
-        Machine = 2
+        Machine = 2,
+        RobotPart = 3,
+        Robot = 4,
+        Unlock = 5
     }
 
     [CreateAssetMenu(fileName = "ShopItem", menuName = "Amazorra/Backend/Shop Item")]
@@ -21,6 +24,9 @@ namespace Incremental.Backend.Definitions
         [SerializeField] private string grantsTreeId;
         [SerializeField] private int grantsSeedCount = 1;
         [SerializeField] private bool grantsBioElectricGenerator;
+        [SerializeField] private string grantsPartId;
+        [SerializeField] private string grantsRobotId;
+        [SerializeField] private string unlockId;
 
         public string Id => string.IsNullOrEmpty(id) ? name : id;
         public string DisplayName => displayName;
@@ -31,6 +37,9 @@ namespace Incremental.Backend.Definitions
         public string GrantsTreeId => grantsTreeId;
         public int GrantsSeedCount => grantsSeedCount;
         public bool GrantsBioElectricGenerator => grantsBioElectricGenerator;
+        public string GrantsPartId => grantsPartId;
+        public string GrantsRobotId => grantsRobotId;
+        public string UnlockId => unlockId;
 
         public void ApplyRuntime(
             string itemId,
@@ -52,6 +61,26 @@ namespace Incremental.Backend.Definitions
             grantsTreeId = treeId;
             grantsSeedCount = seedCount;
             grantsBioElectricGenerator = bioGen;
+        }
+
+        public void ApplyUnlockOrRobot(
+            string itemId,
+            string name,
+            ShopItemKind itemKind,
+            double cost,
+            int unlockBiome,
+            string partId = null,
+            string robotId = null,
+            string grantedUnlockId = null)
+        {
+            id = itemId;
+            displayName = name;
+            kind = itemKind;
+            costScrap = cost;
+            unlockBiomeIndex = unlockBiome;
+            grantsPartId = partId;
+            grantsRobotId = robotId;
+            unlockId = grantedUnlockId;
         }
     }
 }
