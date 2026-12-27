@@ -22,6 +22,7 @@ namespace Incremental.Backend.Api
         PlayerId Id { get; }
         string DisplayName { get; }
         double Scrap { get; }
+        double Credits { get; }
         ToolId EquippedTool { get; }
         bool HasBioElectricGenerator { get; }
         bool IsPlanting { get; }
@@ -29,6 +30,10 @@ namespace Incremental.Backend.Api
         bool IsCleaning { get; }
         int GetSeedCount(string treeId);
         bool OwnsTool(ToolId tool);
+        float Battery { get; }
+        string GetEquippedPartId(RobotSlot slot);
+        bool OwnsPart(string partId);
+        int HelperRobotCount { get; }
     }
 
     public interface ILobbyView
@@ -69,6 +74,7 @@ namespace Incremental.Backend.Api
         public PlayerId Id => player.Id;
         public string DisplayName => player.DisplayName;
         public double Scrap => player.Scrap;
+        public double Credits => player.Credits;
         public ToolId EquippedTool => player.EquippedTool;
         public bool HasBioElectricGenerator => player.HasBioElectricGenerator;
         public bool IsPlanting => player.ActivePlanting != null && player.ActivePlanting.IsActive;
@@ -77,5 +83,10 @@ namespace Incremental.Backend.Api
         public bool IsCleaning => player.ActiveClean != null && player.ActiveClean.IsActive;
         public int GetSeedCount(string treeId) => player.GetSeedCount(treeId);
         public bool OwnsTool(ToolId tool) => player.OwnsTool(tool);
+        public float Battery => player.Robot != null ? player.Robot.Battery : 0f;
+        public string GetEquippedPartId(RobotSlot slot) =>
+            player.Robot != null ? player.Robot.GetPartId(slot) : null;
+        public bool OwnsPart(string partId) => player.OwnsPart(partId);
+        public int HelperRobotCount => player.HelperRobots != null ? player.HelperRobots.Count : 0;
     }
 }

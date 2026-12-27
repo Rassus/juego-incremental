@@ -12,6 +12,7 @@ namespace Incremental.Backend.Player
         public PlayerId Id;
         public string DisplayName = "Jugador";
         public double Scrap;
+        public double Credits;
         public Dictionary<string, double> Minerals = new();
         public Dictionary<string, int> Seeds = new();
         public HashSet<ToolId> OwnedTools = new() { ToolId.CleanHands };
@@ -19,6 +20,10 @@ namespace Incremental.Backend.Player
         public bool HasBioElectricGenerator;
         public PlantingJob ActivePlanting;
         public ScrapCleanJob ActiveClean;
+        public RobotLoadout Robot = new();
+        public HashSet<string> OwnedPartIds = new();
+        public HashSet<string> UnlockedIds = new();
+        public List<ConstructedRobotState> HelperRobots = new();
 
         public int GetSeedCount(string treeId)
         {
@@ -45,6 +50,24 @@ namespace Incremental.Backend.Player
         public bool OwnsTool(ToolId tool) => OwnedTools.Contains(tool);
 
         public void GrantTool(ToolId tool) => OwnedTools.Add(tool);
+
+        public bool OwnsPart(string partId) =>
+            !string.IsNullOrEmpty(partId) && OwnedPartIds.Contains(partId);
+
+        public void GrantPart(string partId)
+        {
+            if (!string.IsNullOrEmpty(partId))
+                OwnedPartIds.Add(partId);
+        }
+
+        public bool IsUnlocked(string unlockId) =>
+            !string.IsNullOrEmpty(unlockId) && UnlockedIds.Contains(unlockId);
+
+        public void Unlock(string unlockId)
+        {
+            if (!string.IsNullOrEmpty(unlockId))
+                UnlockedIds.Add(unlockId);
+        }
 
         public void AddMineral(string mineralId, double amount)
         {

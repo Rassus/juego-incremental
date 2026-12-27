@@ -56,28 +56,31 @@ La conexión Steam/Mirror y el movimiento de los jugadores ya funcionan. El back
 `GameSimulation` todavía usa `LocalLoopbackBridge`; no es la fuente de estado de los
 componentes Mirror de la escena Gameplay.
 
-### Prototipo de basura, refinería y tienda
+### Prototipo de robot, basura, estaciones y tienda
 
+- El jugador aparece con `PlayerRobotNetworkBehaviour`: 8 partes, batería, chatarra y créditos.
+  Piernas cambian la velocidad, inventario la capacidad, brazos la excavación/recolección,
+  pecho la batería, cabeza el oxígeno, refinador el reciclaje portátil (`F`) y el cinturón
+  las semillas (`Q` planta).
 - `PlayerTrashInventoryNetworkBehaviour` mantiene basura, semillas y materiales por jugador.
-- El cinturón inicial tiene dos espacios: `1` martillo y `2` pala; la pala queda seleccionada
-  al aparecer. El servidor valida el cambio de herramienta y solo permite excavar y recoger
-  basura con la pala.
-- Los parámetros serializados del martillo incluyen cadencia, daño, costo de energía,
-  radio y máximo de objetivos. La pala configura unidades y cadencia de recolección.
-  El ataque del martillo se conectará cuando se implemente el sistema de escombros.
-- La capacidad inicial de basura es 10. Las pilas de basura pueden tener varias unidades;
-  `Starting Trash Amount` define cuántas contienen y la pala recoge hasta su cantidad
-  configurada por acción, limitado por la capacidad libre del jugador.
-- La energía del robot se regenera y se replica como porcentaje; el servidor ofrece el
-  método para consumirla al conectar el ataque del martillo.
-- `RefineryNetworkBehaviour` acepta hasta 10 de basura por lote, tarda 3 segundos y crea
-  un objeto recogible con 1 de chatarra por cada basura procesada; la salida se expulsa
-  con una trayectoria sincronizada por Mirror.
-- `Output Point` es solo un marcador de posición; el prefab `ScrapPickUp` debe tener un
-  `NetworkIdentity` con Asset ID válido y estar registrado en `GameHostManager` >
-  `NetworkManager` > `Spawnable Prefabs`.
-- `FarmerShopNetworkBehaviour` mantiene la chatarra compartida y vende el paquete de
-  semillas configurado en el Inspector; el valor inicial es 3 semillas por 3 de chatarra.
+  Las stats salen de las partes equipadas.
+- `SoilAreaTrashSpawner` genera lotes aleatorios de chatarra. Unas pilas nacen enterradas y
+  otras quedan a la vista. `TrashSpawnSettings` y `ScrapDefinition` se editan en Unity.
+- `RefineryNetworkBehaviour` sigue refinando en estación. El refinador portátil convierte
+  basura del inventario en chatarra.
+- Estaciones en Gameplay, cerca de la tienda:
+  - `Workshop`: construir/cambiar partes del jugador o del último robot ayudante, y crear ayudantes.
+  - `Shop` y `Farmer`: comprar partes, desbloquear objetos, vender chatarra y comprar semillas.
+  - `RechargeStation`: recargar batería.
+  - `UpgradeStation`: subir de tier la parte seleccionada.
+- `E` abre el menú de estación. `1-8` elige ranura. En el taller: `C` construye, `F` equipa,
+  `H` alterna tu robot / ayudante, `R` crea limpiador, `Y` crea plantador.
+- Prefabs: `Assets/Prefabs/Stations`, `Assets/Prefabs/Robots/HelperRobot`,
+  `Assets/Prefabs/Trees/PlantedTree`, `Assets/Prefabs/Environment`. `HelperRobot` y
+  `PlantedTree` están en Spawnable Prefabs del NetworkManager. `GameplayPrefabRegistry`
+  los asigna en Gameplay.
+- El menú **Amazorra → Generar contenido y conexiones** reaplica estas referencias sin borrar
+  assets ya creados.
 - El host valida las interacciones y modifica el inventario/saldo. Estos valores Mirror
   todavía no se guardan en disco: el autosave de `GameBackendHost` pertenece a la
   simulación local separada.
@@ -238,10 +241,21 @@ La primera versión jugable valida movimiento, cámara y rendimiento en una sola
 ### Scripts y responsabilidades
 
 - `UI/LocalGameLauncher.cs`: carga la escena jugable desde el botón; no mueve al jugador ni administra sesiones.
-- `Gameplay/GameplayPauseMenuController.cs`: abre/cierra el menú de pausa con `Esc`, pausa el tiempo local y vuelve a `MainMenu` mostrando directamente la sala de host.
-- `Gameplay/PlayerMovement.cs`: lee WASD y mueve únicamente el `CharacterController` asignado al mismo objeto.
-- `Gameplay/ThirdPersonCameraController.cs`: coloca la cámara en primera persona y orienta la vista con el ratón.
-- `Gameplay/GameplayDebugOverlay.cs`: alterna el panel, calcula FPS y muestra el estado honesto de esta prueba local.
+- `Gameplay/UI/GameplayPauseMenuController.cs`: abre/cierra el menú de pausa con `Esc`, pausa el tiempo local y vuelve a `MainMenu` mostrando directamente la sala de host.
+- `Gameplay/Player/PlayerMovement.cs`: lee WASD y mueve únicamente el `CharacterController` asignado al mismo objeto.
+- `Gameplay/Player/ThirdPersonCameraController.cs`: coloca la cámara en primera persona y orienta la vista con el ratón.
+- `Gameplay/UI/GameplayDebugOverlay.cs`: alterna el panel, calcula FPS y muestra el estado honesto de esta prueba local.
+
+Scripts de Gameplay:
+
+```text
+Gameplay/
+  Player/     movimiento, cámara, robot e inventario
+  Stations/   taller, tienda, recarga, mejoras y menú
+  World/      chatarra, suelo, refinadora, árboles e interactuables
+  Robots/     robots ayudantes
+  UI/         aviso, pausa, depuración y registro de prefabs
+```
 
 ### Preparar la escena de prueba
 

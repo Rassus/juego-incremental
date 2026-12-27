@@ -12,9 +12,9 @@ Co-op hasta **8 jugadores** (Steam invite): reforestá el Amazonas en el 2126. O
 ```
 Backend/
   Api/           IGameApi + vistas
-  Definitions/   Tools, árboles, chatarra, tienda, catálogo
+  Definitions/   Tools, árboles, semillas, chatarra, robot, partes, tienda, catálogo
   World/         Árboles plantados, oxígeno, biomas
-  Player/        Scrap, seeds, tools por jugador
+  Player/        Scrap, créditos, seeds, tools, loadout del robot
   Planting/      Jobs de plantado / limpieza
   Session/       Lobby, PlayerId, max 8
   Network/       Comandos + bridge (loopback → Mirror/Steam)
@@ -23,6 +23,10 @@ Backend/
 ```
 
 Mundo **compartido**; chatarra/herramientas **por jugador**. Autoridad en el **host**.
+
+El jugador va dentro de un robot con 8 partes: brazo derecho, brazo izquierdo, pecho (batería), cabeza (oxígeno), piernas, inventario, refinador portátil y cinturón de semillas. Todas las mejoras están pensadas para terminar antes la reforestación.
+
+Los datos editables están en `Assets/ScriptableObjects/Amazorra/`. El catálogo se asigna en `GameBackendHost`.
 
 ## Front ↔ back
 

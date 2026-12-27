@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 105481115387133849}
   - component: {fileID: 9219649759679877794}
   - component: {fileID: 4632890843311867763}
+  - component: {fileID: 4632890843311867764}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -202,4 +203,30 @@ MonoBehaviour:
   syncInterval: 0
   interactionRange: 8
   eyeHeight: 1.4
-  startingTrashCapacity: 10
+  trashPerPickup: 1
+  pickupCadenceSeconds: 1
+
+--- !u!114 &4632890843311867764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6876245781244002143}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a11e0009b2c34d5e8f9012345678abc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  chassisId: player_chassis
+  startingRightArmId: right_arm_mk1
+  startingLeftArmId: left_arm_mk1
+  startingChestId: chest_mk1
+  startingHeadId: head_mk1
+  startingLegsId: legs_mk1
+  startingInventoryId: inventory_mk1
+  startingPortableRefinerId: portable_refiner_mk1
+  startingSeedBeltId: seed_belt_mk1

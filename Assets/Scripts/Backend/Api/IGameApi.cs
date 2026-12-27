@@ -30,6 +30,14 @@ namespace Incremental.Backend.Api
         bool TryBuy(PlayerId playerId, string shopItemId);
         bool TryEquipTool(PlayerId playerId, ToolId toolId);
         bool TryRefineScrap(PlayerId playerId, string scrapId);
+        bool TrySellScrap(PlayerId playerId, double amount);
+        bool TryUnlock(PlayerId playerId, string unlockId);
+        bool TryCraftPart(PlayerId playerId, string partId);
+        bool TryEquipPart(PlayerId playerId, RobotSlot slot, string partId);
+        bool TryUpgradePart(PlayerId playerId, RobotSlot slot);
+        bool TryRecharge(PlayerId playerId, float deltaSeconds);
+        bool TryBuildHelperRobot(PlayerId playerId, string robotId);
+        bool TryEquipHelperPart(PlayerId playerId, string helperInstanceId, RobotSlot slot, string partId);
 
         void ResetProgress();
     }
