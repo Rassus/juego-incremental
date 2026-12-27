@@ -21,7 +21,6 @@ namespace Incremental.Backend.Host
 
         [Header("Sesión")]
         [SerializeField] private string localPlayerName = "Jugador";
-        [SerializeField] private bool preferSteamLobbyStub;
         [SerializeField] private bool loadSaveOnStart = true;
 
         [Header("Guardado")]
@@ -33,6 +32,7 @@ namespace Incremental.Backend.Host
 
         public IGameApi Api => simulation;
         public NetworkSession Network => networkSession;
+        public ILobbyService Lobby => networkSession != null ? networkSession.LobbyService : null;
         public GameSimulation Simulation => simulation;
 
         private void Awake()
@@ -51,7 +51,7 @@ namespace Incremental.Backend.Host
                 resolvedCatalog = BuiltinCatalog.Create();
 
             simulation = new GameSimulation(resolvedCatalog);
-            networkSession = NetworkSession.CreateDefault(preferSteamLobbyStub);
+            networkSession = NetworkSession.CreateDefault(GetComponent<SteamworksRuntime>());
             networkSession.Bind(simulation);
 
             if (loadSaveOnStart)
