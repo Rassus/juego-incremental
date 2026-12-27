@@ -21,6 +21,11 @@ namespace Incremental.Frontend.Gameplay
             if (NetworkClient.active && !isLocalPlayer)
                 return;
 
+            if (characterController == null)
+                characterController = GetComponent<CharacterController>();
+            if (characterController == null || !characterController.enabled)
+                return;
+
             var activeCamera = cameraTransform != null
                 ? cameraTransform
                 : Camera.main != null
@@ -42,7 +47,9 @@ namespace Incremental.Frontend.Gameplay
             var moveDirection = forward * input.y + right * input.x;
 
             var robot = GetComponent<PlayerRobotNetworkBehaviour>();
-            var speed = robot != null ? robot.MoveSpeed : moveSpeed;
+            var speed = robot != null && robot.MoveSpeed > 0.1f
+                ? robot.MoveSpeed
+                : moveSpeed;
             characterController.SimpleMove(moveDirection * speed);
         }
 

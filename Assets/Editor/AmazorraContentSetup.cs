@@ -12,7 +12,8 @@ using UnityEngine.UI;
 [InitializeOnLoad]
 public static class AmazorraContentSetup
 {
-    private const string SetupDoneKey = "AmazorraContentSetup.Done.v2";
+    private const string SetupDoneKey = "AmazorraContentSetup.Done.v3";
+    private static int autoSetupAttempts;
 
     static AmazorraContentSetup()
     {
@@ -23,12 +24,80 @@ public static class AmazorraContentSetup
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
             return;
-        if (EditorPrefs.GetBool(SetupDoneKey, false) &&
-            AssetDatabase.LoadAssetAtPath<AmazorraCatalog>("Assets/ScriptableObjects/Amazorra/AmazorraCatalog.asset") != null)
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+        {
+            EditorApplication.delayCall += TryAutoSetup;
+            return;
+        }
+
+        if (!AreGameplayScriptsReady())
+        {
+            if (autoSetupAttempts++ < 30)
+            {
+                EditorApplication.delayCall += TryAutoSetup;
+                return;
+            }
+
+            Debug.LogWarning(
+                "[Amazorra] Se omite el setup automático porque los scripts de gameplay todavía no están listos.");
+            return;
+        }
+
+        autoSetupAttempts = 0;
+        var catalog = AssetDatabase.LoadAssetAtPath<AmazorraCatalog>(
+            "Assets/ScriptableObjects/Amazorra/AmazorraCatalog.asset");
+        if (EditorPrefs.GetBool(SetupDoneKey, false) && catalog != null)
             return;
 
-        Run();
-        EditorPrefs.SetBool(SetupDoneKey, true);
+        var restoredPlayablePrefabs = RestorePlayablePrefabs();
+        if (!restoredPlayablePrefabs)
+            return;
+
+        if (catalog != null)
+        {
+            EditorPrefs.SetBool(SetupDoneKey, true);
+            return;
+        }
+
+        if (Run())
+            EditorPrefs.SetBool(SetupDoneKey, true);
+    }
+
+    private static bool RestorePlayablePrefabs()
+    {
+        var playerReady = WirePlayerPrefab();
+        var trashReady = WireTrashPilePrefab();
+        AssetDatabase.SaveAssets();
+        if (!playerReady || !trashReady)
+        {
+            Debug.LogError("[Amazorra] No se pudieron restaurar los prefabs jugables.");
+            return false;
+        }
+
+        Debug.Log("[Amazorra] Prefabs de Player y TrashPile verificados, incluido el movimiento.");
+        return true;
+    }
+
+    private static bool AreGameplayScriptsReady()
+    {
+        return ScriptTypeReady<PlayerMovement>() &&
+               ScriptTypeReady<PlayerTrashInventoryNetworkBehaviour>() &&
+               ScriptTypeReady<PlayerRobotNetworkBehaviour>() &&
+               ScriptTypeReady<TrashPileNetworkBehaviour>() &&
+               ScriptTypeReady<WorldInteractable>();
+    }
+
+    private static bool ScriptTypeReady<T>() where T : Component
+    {
+        var script = AssetDatabase.FindAssets(typeof(T).Name + " t:MonoScript");
+        foreach (var guid in script)
+        {
+            var monoScript = AssetDatabase.LoadAssetAtPath<MonoScript>(AssetDatabase.GUIDToAssetPath(guid));
+            if (monoScript != null && monoScript.GetClass() == typeof(T))
+                return true;
+        }
+
+        return false;
     }
 
     private const string CatalogFolder = "Assets/ScriptableObjects/Amazorra";
@@ -37,20 +106,46 @@ public static class AmazorraContentSetup
     private const string TreePrefabFolder = "Assets/Prefabs/Trees";
 
     [MenuItem("Amazorra/Generar contenido y conexiones")]
-    public static void Run()
+    public static void RunFromMenu()
     {
+        Run();
+    }
+
+    public static bool Run()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+        {
+            Debug.LogWarning("[Amazorra] Espera a que Unity termine de compilar antes de generar contenido.");
+            return false;
+        }
+
+        if (!AreGameplayScriptsReady())
+        {
+            Debug.LogError(
+                "[Amazorra] No se pueden guardar prefabs: faltan scripts de gameplay compilados. " +
+                "Revisa PlayerMovement, inventario, robot, TrashPile y WorldInteractable.");
+            return false;
+        }
+
         EnsureFolders();
         var catalog = CreateCatalogAssets();
         var helperPrefab = CreateHelperRobotPrefab();
         var treePrefab = CreateTreePrefab();
         CreateStationPrefabs();
-        WirePlayerPrefab();
-        WireTrashPilePrefab();
+        var playerReady = WirePlayerPrefab();
+        var trashReady = WireTrashPilePrefab();
         WireMainMenu(catalog);
         WireGameplay(helperPrefab, treePrefab);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
+        if (!playerReady || !trashReady)
+        {
+            Debug.LogError("[Amazorra] El setup terminó, pero un prefab jugable no se pudo guardar.");
+            return false;
+        }
+
         Debug.Log("[Amazorra] Contenido generado y conexiones de Unity aplicadas.");
+        return true;
     }
 
     private static void EnsureFolders()
@@ -230,23 +325,82 @@ public static class AmazorraContentSetup
         return prefab;
     }
 
-    private static void WirePlayerPrefab()
+    private static bool WirePlayerPrefab()
     {
         var path = "Assets/Prefabs/Player/Player.prefab";
         var root = PrefabUtility.LoadPrefabContents(path);
-        if (root.GetComponent<PlayerRobotNetworkBehaviour>() == null)
-            root.AddComponent<PlayerRobotNetworkBehaviour>();
-        PrefabUtility.SaveAsPrefabAsset(root, path);
-        PrefabUtility.UnloadPrefabContents(root);
+        try
+        {
+            RemoveMissingScripts(root);
+            EnsureComponent<CharacterController>(root);
+            EnsureComponent<NetworkIdentity>(root);
+            EnsureComponent<NetworkTransformReliable>(root);
+            EnsureComponent<PlayerMovement>(root);
+            EnsureComponent<PlayerTrashInventoryNetworkBehaviour>(root);
+            EnsureComponent<PlayerRobotNetworkBehaviour>(root);
+
+            if (!CanSavePrefab(root, path))
+                return false;
+
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            return root.GetComponent<PlayerMovement>() != null;
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
     }
 
-    private static void WireTrashPilePrefab()
+    private static bool WireTrashPilePrefab()
     {
         var path = "Assets/Prefabs/Environment/TrashPileTest.prefab";
         var root = PrefabUtility.LoadPrefabContents(path);
-        AssignMirrorAssetId(root);
-        PrefabUtility.SaveAsPrefabAsset(root, path);
-        PrefabUtility.UnloadPrefabContents(root);
+        try
+        {
+            RemoveMissingScripts(root);
+            EnsureComponent<NetworkIdentity>(root);
+            EnsureComponent<WorldInteractable>(root);
+            EnsureComponent<TrashPileNetworkBehaviour>(root);
+            AssignMirrorAssetId(root);
+
+            if (!CanSavePrefab(root, path))
+                return false;
+
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            return true;
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    private static T EnsureComponent<T>(GameObject root) where T : Component
+    {
+        var component = root.GetComponent<T>();
+        return component != null ? component : root.AddComponent<T>();
+    }
+
+    private static void RemoveMissingScripts(GameObject root)
+    {
+        var missingCount = GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(root);
+        if (missingCount <= 0)
+            return;
+
+        Debug.LogWarning(
+            $"[Amazorra] '{root.name}' tenía {missingCount} script(s) faltante(s). Se restauran los componentes necesarios.");
+        GameObjectUtility.RemoveMonoBehavioursWithMissingScript(root);
+    }
+
+    private static bool CanSavePrefab(GameObject root, string path)
+    {
+        var missingCount = GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(root);
+        if (missingCount <= 0)
+            return true;
+
+        Debug.LogError(
+            $"[Amazorra] No se guarda '{path}' porque todavía tiene {missingCount} script(s) faltante(s).");
+        return false;
     }
 
     private static void WireMainMenu(AmazorraCatalog catalog)
